@@ -1,0 +1,81 @@
+// ============================================================
+// Task 2 - HR Analytics Dashboard  |  DAX measures
+// Table used: HR = employees.csv (1,470 employees, one row each)
+// Create the measures in a table called KPIs (see BUILD_GUIDE.md; define_measures.dax creates them all at once in DAX query view).
+// ============================================================
+
+// ---------- Headcount and turnover ----------
+Employees = COUNTROWS ( HR )
+Leavers = SUM ( HR[AttritionFlag] )
+Stayers = [Employees] - [Leavers]
+Attrition Rate % = DIVIDE ( [Leavers], [Employees] )
+Retention Rate % = 1 - [Attrition Rate %]
+
+Attrition Rate vs Company pts =
+    [Attrition Rate %] - CALCULATE ( [Attrition Rate %], ALL ( HR ) )
+
+// ---------- Satisfaction (scale 1 low - 4 very high) ----------
+Avg Job Satisfaction = AVERAGE ( HR[JobSatisfaction] )
+Avg Environment Satisfaction = AVERAGE ( HR[EnvironmentSatisfaction] )
+Avg Work-Life Balance = AVERAGE ( HR[WorkLifeBalance] )
+Avg Relationship Satisfaction = AVERAGE ( HR[RelationshipSatisfaction] )
+Avg Job Involvement = AVERAGE ( HR[JobInvolvement] )
+
+Satisfaction Index =
+    DIVIDE (
+        [Avg Job Satisfaction] + [Avg Environment Satisfaction] + [Avg Work-Life Balance]
+            + [Avg Relationship Satisfaction],
+        4
+    )
+
+Low Satisfaction Share % =
+    DIVIDE ( CALCULATE ( [Employees], HR[JobSatisfaction] = 1 ), [Employees] )
+
+// ---------- Performance and pay ----------
+Avg Performance Rating = AVERAGE ( HR[PerformanceRating] )      // 3 = Excellent, 4 = Outstanding
+High Performers = CALCULATE ( [Employees], HR[PerformanceRating] = 4 )
+High Performer Attrition % =
+    CALCULATE ( [Attrition Rate %], HR[PerformanceRating] = 4 )
+Avg Monthly Income = AVERAGE ( HR[MonthlyIncome] )
+Median Monthly Income = MEDIAN ( HR[MonthlyIncome] )
+Avg Salary Hike % = AVERAGE ( HR[PercentSalaryHike] ) / 100
+Avg Years Since Promotion = AVERAGE ( HR[YearsSinceLastPromotion] )
+
+// ---------- Tenure and recruitment proxies ----------
+// The data set has no applicant, offer or time-to-hire fields, so recruitment is
+// shown with proxies that the data does support: how new joiners behave and what
+// experience they bring.
+Avg Tenure Years = AVERAGE ( HR[YearsAtCompany] )
+New Joiners up to 1 Year = CALCULATE ( [Employees], HR[YearsAtCompany] <= 1 )
+New Joiner Share % = DIVIDE ( [New Joiners up to 1 Year], [Employees] )
+New Joiner Attrition % = CALCULATE ( [Attrition Rate %], HR[YearsAtCompany] <= 1 )
+Avg Experience Before Joining =
+    AVERAGEX ( HR, HR[TotalWorkingYears] - HR[YearsAtCompany] )
+Avg Companies Worked Before = AVERAGE ( HR[NumCompaniesWorked] )
+
+// ---------- Drivers ----------
+Overtime Attrition % = CALCULATE ( [Attrition Rate %], HR[OverTime] = "Yes" )
+No Overtime Attrition % = CALCULATE ( [Attrition Rate %], HR[OverTime] = "No" )
+Overtime Share % =
+    DIVIDE ( CALCULATE ( [Employees], HR[OverTime] = "Yes" ), [Employees] )
+
+// ---------- Predictive analytics (risk score made by scripts/prepare_hr.py) ----------
+Avg Attrition Risk % = AVERAGE ( HR[AttritionRisk] )
+Expected Leavers = SUM ( HR[AttritionRisk] )          // sum of probabilities
+High Risk Employees = CALCULATE ( [Employees], HR[RiskBand] = "High" )
+High Risk Still Employed =
+    CALCULATE ( [Employees], HR[RiskBand] = "High", HR[AttritionFlag] = 0 )
+High Risk Share % = DIVIDE ( [High Risk Employees], [Employees] )
+
+Left Rate in High Risk Band % =
+    CALCULATE ( [Attrition Rate %], HR[RiskBand] = "High" )
+Left Rate in Low Risk Band % =
+    CALCULATE ( [Attrition Rate %], HR[RiskBand] = "Low" )
+
+// ---------- Display helpers ----------
+Attrition Status =
+SWITCH ( TRUE (),
+    ISBLANK ( [Attrition Rate %] ), BLANK (),
+    [Attrition Rate %] >= 0.20, "Alert",
+    [Attrition Rate %] >= 0.12, "Watch",
+    "Stable" )

@@ -1,0 +1,19 @@
+table 'Margin Assumption'
+	lineageTag: 474cc020-c899-422d-8747-ec255e64055f
+
+	column Value
+		lineageTag: c3f26968-a938-4d8c-ace5-e155596e57e1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Margin Assumption' = calculated
+		mode: import
+		source = GENERATESERIES ( -0.03, 0.03, 0.005 )
+
+	annotation PBI_Id = caedd89398e447569660581230f6d1d5
+

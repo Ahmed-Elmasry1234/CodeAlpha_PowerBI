@@ -1,0 +1,219 @@
+table KPIs
+	lineageTag: 3aec8257-afec-4906-b11b-49d9c81e010e
+
+	measure Revenue = SUM ( Fin[Revenue] )
+		formatString: #,0
+		lineageTag: 8f15db94-682b-419c-91ff-03217f3ce530
+
+	measure 'Cost of Revenue' = SUM ( Fin[CostOfRevenue] )
+		formatString: #,0
+		lineageTag: 6ca6218f-e246-406a-a6f7-687ffa2dcb64
+
+	measure 'Gross Profit' = [Revenue] - [Cost of Revenue]
+		formatString: #,0
+		lineageTag: ea570b4c-1da0-4bad-a15e-e28514971b82
+
+	measure 'Pretax Income' = SUM ( Fin[PretaxIncome] )
+		formatString: #,0
+		lineageTag: 6bdf0208-68ca-45be-92b6-650984dffdfe
+
+	measure 'Income Tax' = SUM ( Fin[IncomeTax] )
+		formatString: #,0
+		lineageTag: 69054b68-2aac-42f1-8e2e-5218dbcd8c2c
+
+	measure 'Net Income' = SUM ( Fin[NetIncome] )
+		formatString: #,0
+		lineageTag: 707850d2-b1c4-4947-af5a-a52800bf7346
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Revenue] )
+		formatString: 0.0%
+		lineageTag: 26bc9a47-163d-476f-8d2c-48aea925bf80
+
+	measure 'Pretax Margin %' = DIVIDE ( [Pretax Income], [Revenue] )
+		formatString: 0.0%
+		lineageTag: 7c4b82e1-0afe-4996-b5e4-4d7227cede54
+
+	measure 'Net Profit Margin %' = DIVIDE ( [Net Income], [Revenue] )
+		formatString: 0.0%
+		lineageTag: 9e55a9dd-827b-4258-becd-3ded34de4610
+
+	measure 'Effective Tax Rate %' = DIVIDE ( [Income Tax], [Pretax Income] )
+		formatString: 0.0%
+		lineageTag: 3069ff6f-9c9f-4956-b561-102daf1af13e
+
+	measure 'Total Assets' = SUM ( Fin[TotalAssets] )
+		formatString: #,0
+		lineageTag: 68c723ef-f0fb-4ab5-b13a-b361776335de
+
+	measure 'Total Liabilities' = SUM ( Fin[TotalLiabilities] )
+		formatString: #,0
+		lineageTag: ce85a473-7c4c-4627-8b2a-5357407ee2d7
+
+	measure Equity = SUM ( Fin[Equity] )
+		formatString: #,0
+		lineageTag: 06ddf610-9ab8-4fa7-8677-af4849423df3
+
+	measure 'Current Assets' = SUM ( Fin[CurrentAssets] )
+		formatString: #,0
+		lineageTag: 8dda618f-fd1c-46b5-b316-31e513747e57
+
+	measure 'Current Liabilities' = SUM ( Fin[CurrentLiabilities] )
+		formatString: #,0
+		lineageTag: 545af6d0-6d31-469c-935d-7c94d994eff8
+
+	measure Cash = SUM ( Fin[Cash] )
+		formatString: #,0
+		lineageTag: 7a1813ad-32a4-4a04-b865-b8c5637a2894
+
+	measure 'ROE %' = DIVIDE ( [Net Income], [Equity] )
+		formatString: 0.0%
+		lineageTag: 7a2c57cd-1b73-4551-a2b4-6188bc2e96a0
+
+	measure 'ROA %' = DIVIDE ( [Net Income], [Total Assets] )
+		formatString: 0.0%
+		lineageTag: f9d7708e-c44b-463a-aa7c-5f5955266e0c
+
+	measure 'Current Ratio' = DIVIDE ( [Current Assets], [Current Liabilities] )
+		formatString: 0.00
+		lineageTag: 9f590668-ce5a-414f-b0d2-998a20ad8e76
+
+	measure 'Cash Ratio' = DIVIDE ( [Cash], [Current Liabilities] )
+		formatString: 0.00
+		lineageTag: 35fd7fd5-5a22-4d05-bcfe-c4bb7032892a
+
+	measure 'Liabilities to Equity' = DIVIDE ( [Total Liabilities], [Equity] )
+		formatString: 0.00
+		lineageTag: 50327ca0-660e-45a2-a308-c7f866f2d343
+
+	measure 'Liabilities to Assets %' = DIVIDE ( [Total Liabilities], [Total Assets] )
+		formatString: 0.0%
+		lineageTag: cbbaa51d-11ee-4c37-af16-de7234273c7b
+
+	measure 'Asset Turnover' = DIVIDE ( [Revenue], [Total Assets] )
+		formatString: 0.00
+		lineageTag: 6d5c9089-2e53-489c-b88a-cf6143891863
+
+	measure 'Operating Cash Flow' = SUM ( Fin[OperatingCashFlow] )
+		formatString: #,0
+		lineageTag: a1b923d4-3974-4a34-958a-cb3d4d1cbb76
+
+	measure 'Investing Cash Flow' = SUM ( Fin[InvestingCashFlow] )
+		formatString: #,0
+		lineageTag: 6d60c2e7-6c5b-4df1-99d7-e7f1ffb9ff7e
+
+	measure 'Financing Cash Flow' = SUM ( Fin[FinancingCashFlow] )
+		formatString: #,0
+		lineageTag: ae88a9bb-fbe6-4e45-942a-c45e7218f305
+
+	measure Capex = SUM ( Fin[Capex] )
+		formatString: #,0
+		lineageTag: d3224215-81f2-4d58-b9ad-59f793a0d9f1
+
+	measure 'Free Cash Flow' = [Operating Cash Flow] - [Capex]
+		formatString: #,0
+		lineageTag: 30588c55-8604-4e54-aae3-7a516263836d
+
+	measure 'FCF Margin %' = DIVIDE ( [Free Cash Flow], [Revenue] )
+		formatString: 0.0%
+		lineageTag: 0ab39fa2-23f8-4cfb-877b-0ddc8f08db94
+
+	measure 'Cash Conversion' = DIVIDE ( [Operating Cash Flow], [Net Income] )
+		formatString: 0.00
+		lineageTag: 30a746ff-df5b-4469-9f89-ad016ef11198
+
+	measure 'Net Change in Cash' = [Operating Cash Flow] + [Investing Cash Flow] + [Financing Cash Flow]
+		formatString: #,0
+		lineageTag: 1c9358a9-2437-4a04-aa38-def32c3d2d73
+
+	measure 'Revenue PY' =
+			VAR y = MAX ( Fin[FiscalYear] )
+			RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y - 1 )
+		formatString: #,0
+		lineageTag: 49167c9a-2062-49aa-bd67-9db0b20288c6
+
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+		formatString: 0.0%
+		lineageTag: 4e2ade21-43a5-4932-bd5e-6bd4a30daa91
+
+	measure 'Net Income PY' =
+			VAR y = MAX ( Fin[FiscalYear] )
+			RETURN CALCULATE ( [Net Income], Fin[FiscalYear] = y - 1 )
+		formatString: #,0
+		lineageTag: d56d0c6c-8644-4ac4-80fb-effc557174ba
+
+	measure 'Net Income YoY %' = DIVIDE ( [Net Income] - [Net Income PY], ABS ( [Net Income PY] ) )
+		formatString: 0.0%
+		lineageTag: 38d56988-2373-4371-8f5b-f92c6a012914
+
+	measure 'Revenue CAGR %' =
+			VAR y1 = MIN ( Fin[FiscalYear] )
+			VAR y2 = MAX ( Fin[FiscalYear] )
+			VAR r1 = CALCULATE ( [Revenue], Fin[FiscalYear] = y1 )
+			VAR r2 = CALCULATE ( [Revenue], Fin[FiscalYear] = y2 )
+			RETURN IF ( y2 > y1 && r1 > 0, DIVIDE ( r2, r1 ) ^ ( 1 / ( y2 - y1 ) ) - 1 )
+		formatString: 0.0%
+		lineageTag: 0de098f2-7b89-439e-93da-8b6f28a78579
+
+	measure 'Revenue Latest' =
+			VAR y = MAX ( Fin[FiscalYear] )
+			RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y )
+		formatString: #,0
+		lineageTag: d6c892cc-c672-4e1a-8447-5a2719e1d941
+
+	measure 'Budget Revenue Next Year' = [Revenue Latest] * ( 1 + [Growth Assumption Value] )
+		formatString: #,0
+		lineageTag: 3238a48a-56e1-4e45-8dfa-ae94d859b9df
+
+	measure 'Budget Net Income Next Year' =
+			[Budget Revenue Next Year]
+			        * ( DIVIDE ( CALCULATE ( [Net Income], Fin[FiscalYear] = MAX ( Fin[FiscalYear] ) ),
+			                     [Revenue Latest] ) + [Margin Assumption Value] )
+		formatString: #,0
+		lineageTag: 518a05ec-8e0b-4a86-9bad-1910137c8636
+
+	measure 'Budget vs Latest Revenue' = [Budget Revenue Next Year] - [Revenue Latest]
+		formatString: #,0
+		lineageTag: a658cbcb-2362-44d2-80fb-8f3246c640e9
+
+	measure 'Margin Status' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Net Profit Margin %] ), BLANK (),
+			    [Net Profit Margin %] >= 0.08, "Strong",
+			    [Net Profit Margin %] >= 0.03, "Healthy",
+			    "Thin" )
+		formatString: General
+		lineageTag: 319e5b2a-f2e7-4528-b925-6c17f67007f4
+
+	measure 'Liquidity Status' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Current Ratio] ), BLANK (),
+			    [Current Ratio] >= 1.5, "Comfortable",
+			    [Current Ratio] >= 1.0, "Adequate",
+			    "Tight" )
+		formatString: General
+		lineageTag: 2e81f103-3092-4760-80b3-5e39aa49138b
+
+	measure 'Growth Assumption Value' = SELECTEDVALUE ( 'Growth Assumption'[Value], 0.05 )
+		formatString: 0.0%
+		lineageTag: a7e8d33f-2c2e-4d72-a305-b11d253431c0
+
+	measure 'Margin Assumption Value' = SELECTEDVALUE ( 'Margin Assumption'[Value], 0.0 )
+		formatString: 0.0%
+		lineageTag: 795bf6ab-6de0-4675-8783-17b472caf6cf
+
+	column x
+		isHidden
+		formatString: 0
+		lineageTag: a4036407-24a0-47f9-9592-4000d9c43708
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source = ROW ( "x", 1 )
+
+	annotation PBI_Id = 682d0eede5ad4e988ebdcf57a123c738
+

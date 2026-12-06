@@ -1,0 +1,8 @@
+relationship AutoDetected_16b7cdf0-23b9-4d76-af27-1557ed8630b4
+	fromColumn: Housing.Metro
+	toColumn: Metro.Metro
+
+relationship AutoDetected_5cd59165-7268-4188-b29c-169ec3e53bce
+	fromColumn: Housing.Year
+	toColumn: Econ.Year
+

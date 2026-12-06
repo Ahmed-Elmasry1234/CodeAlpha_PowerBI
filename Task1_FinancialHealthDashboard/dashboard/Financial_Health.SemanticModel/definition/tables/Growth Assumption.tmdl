@@ -1,0 +1,19 @@
+table 'Growth Assumption'
+	lineageTag: 2c56a964-130e-4351-8671-b926c8816d3c
+
+	column Value
+		lineageTag: 06dcf4ac-ab64-4638-b7da-d0fa87d4cc4d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Growth Assumption' = calculated
+		mode: import
+		source = GENERATESERIES ( -0.10, 0.20, 0.01 )
+
+	annotation PBI_Id = a7a8b93ce09f42949f12fbdd36006551
+

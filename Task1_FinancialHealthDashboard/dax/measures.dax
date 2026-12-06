@@ -1,0 +1,106 @@
+// ============================================================
+// Task 1 - Financial Health Dashboard  |  DAX measures
+// Table names used here:  Fin  = financials_clean.csv
+//                         Company = company_profile.csv
+// All money values are US$ millions (as reported in 10-K filings).
+// Create the measures in a table called KPIs (see BUILD_GUIDE.md; define_measures.dax creates them all at once in DAX query view).
+// ============================================================
+
+// ---------- Income statement ----------
+Revenue = SUM ( Fin[Revenue] )
+Cost of Revenue = SUM ( Fin[CostOfRevenue] )
+Gross Profit = [Revenue] - [Cost of Revenue]
+Pretax Income = SUM ( Fin[PretaxIncome] )
+Income Tax = SUM ( Fin[IncomeTax] )
+Net Income = SUM ( Fin[NetIncome] )
+
+// ---------- Profitability ----------
+Gross Margin % = DIVIDE ( [Gross Profit], [Revenue] )
+Pretax Margin % = DIVIDE ( [Pretax Income], [Revenue] )
+Net Profit Margin % = DIVIDE ( [Net Income], [Revenue] )
+Effective Tax Rate % = DIVIDE ( [Income Tax], [Pretax Income] )
+
+// ---------- Balance sheet ----------
+Total Assets = SUM ( Fin[TotalAssets] )
+Total Liabilities = SUM ( Fin[TotalLiabilities] )
+Equity = SUM ( Fin[Equity] )
+Current Assets = SUM ( Fin[CurrentAssets] )
+Current Liabilities = SUM ( Fin[CurrentLiabilities] )
+Cash = SUM ( Fin[Cash] )
+
+// ---------- Returns, liquidity, leverage ----------
+ROE % = DIVIDE ( [Net Income], [Equity] )              // year-end equity
+ROA % = DIVIDE ( [Net Income], [Total Assets] )        // year-end assets
+Current Ratio = DIVIDE ( [Current Assets], [Current Liabilities] )
+Cash Ratio = DIVIDE ( [Cash], [Current Liabilities] )
+Liabilities to Equity = DIVIDE ( [Total Liabilities], [Equity] )
+Liabilities to Assets % = DIVIDE ( [Total Liabilities], [Total Assets] )
+Asset Turnover = DIVIDE ( [Revenue], [Total Assets] )
+
+// ---------- Cash flow ----------
+Operating Cash Flow = SUM ( Fin[OperatingCashFlow] )
+Investing Cash Flow = SUM ( Fin[InvestingCashFlow] )
+Financing Cash Flow = SUM ( Fin[FinancingCashFlow] )
+Capex = SUM ( Fin[Capex] )
+Free Cash Flow = [Operating Cash Flow] - [Capex]
+FCF Margin % = DIVIDE ( [Free Cash Flow], [Revenue] )
+Cash Conversion = DIVIDE ( [Operating Cash Flow], [Net Income] )   // above 1 = earnings backed by cash
+Net Change in Cash =
+    [Operating Cash Flow] + [Investing Cash Flow] + [Financing Cash Flow]
+
+// ---------- Growth and trend ----------
+Revenue PY =
+VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y - 1 )
+
+Revenue YoY % = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+
+Net Income PY =
+VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Net Income], Fin[FiscalYear] = y - 1 )
+
+Net Income YoY % = DIVIDE ( [Net Income] - [Net Income PY], ABS ( [Net Income PY] ) )
+
+Revenue CAGR % =
+VAR y1 = MIN ( Fin[FiscalYear] )
+VAR y2 = MAX ( Fin[FiscalYear] )
+VAR r1 = CALCULATE ( [Revenue], Fin[FiscalYear] = y1 )
+VAR r2 = CALCULATE ( [Revenue], Fin[FiscalYear] = y2 )
+RETURN IF ( y2 > y1 && r1 > 0, DIVIDE ( r2, r1 ) ^ ( 1 / ( y2 - y1 ) ) - 1 )
+
+// ---------- Budget / forecast support ----------
+// Create the what-if table first: Modeling > New parameter > Numeric range
+// (min -10%, max 20%, step 1%, default 5%) or paste this calculated table:
+// Growth Assumption = GENERATESERIES ( -0.10, 0.20, 0.01 )
+Growth Assumption Value = SELECTEDVALUE ( 'Growth Assumption'[Value], 0.05 )
+
+Margin Assumption Value = SELECTEDVALUE ( 'Margin Assumption'[Value], 0.0 )
+// Margin Assumption = GENERATESERIES ( -0.03, 0.03, 0.005 )   // change in net margin, in points
+
+Revenue Latest =
+VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y )
+
+Budget Revenue Next Year = [Revenue Latest] * ( 1 + [Growth Assumption Value] )
+
+Budget Net Income Next Year =
+    [Budget Revenue Next Year]
+        * ( DIVIDE ( CALCULATE ( [Net Income], Fin[FiscalYear] = MAX ( Fin[FiscalYear] ) ),
+                     [Revenue Latest] ) + [Margin Assumption Value] )
+
+Budget vs Latest Revenue = [Budget Revenue Next Year] - [Revenue Latest]
+
+// ---------- Display helpers ----------
+Margin Status =
+SWITCH ( TRUE (),
+    ISBLANK ( [Net Profit Margin %] ), BLANK (),
+    [Net Profit Margin %] >= 0.08, "Strong",
+    [Net Profit Margin %] >= 0.03, "Healthy",
+    "Thin" )
+
+Liquidity Status =
+SWITCH ( TRUE (),
+    ISBLANK ( [Current Ratio] ), BLANK (),
+    [Current Ratio] >= 1.5, "Comfortable",
+    [Current Ratio] >= 1.0, "Adequate",
+    "Tight" )

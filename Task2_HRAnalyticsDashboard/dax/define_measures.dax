@@ -1,0 +1,47 @@
+DEFINE
+    MEASURE KPIs[Employees] = COUNTROWS ( HR )
+    MEASURE KPIs[Leavers] = SUM ( HR[AttritionFlag] )
+    MEASURE KPIs[Stayers] = [Employees] - [Leavers]
+    MEASURE KPIs[Attrition Rate %] = DIVIDE ( [Leavers], [Employees] )
+    MEASURE KPIs[Retention Rate %] = 1 - [Attrition Rate %]
+    MEASURE KPIs[Attrition Rate vs Company pts] = [Attrition Rate %] - CALCULATE ( [Attrition Rate %], ALL ( HR ) )
+    MEASURE KPIs[Avg Job Satisfaction] = AVERAGE ( HR[JobSatisfaction] )
+    MEASURE KPIs[Avg Environment Satisfaction] = AVERAGE ( HR[EnvironmentSatisfaction] )
+    MEASURE KPIs[Avg Work-Life Balance] = AVERAGE ( HR[WorkLifeBalance] )
+    MEASURE KPIs[Avg Relationship Satisfaction] = AVERAGE ( HR[RelationshipSatisfaction] )
+    MEASURE KPIs[Avg Job Involvement] = AVERAGE ( HR[JobInvolvement] )
+    MEASURE KPIs[Satisfaction Index] = DIVIDE (
+        [Avg Job Satisfaction] + [Avg Environment Satisfaction] + [Avg Work-Life Balance]
+            + [Avg Relationship Satisfaction],
+        4
+    )
+    MEASURE KPIs[Low Satisfaction Share %] = DIVIDE ( CALCULATE ( [Employees], HR[JobSatisfaction] = 1 ), [Employees] )
+    MEASURE KPIs[Avg Performance Rating] = AVERAGE ( HR[PerformanceRating] )      // 3 = Excellent, 4 = Outstanding
+    MEASURE KPIs[High Performers] = CALCULATE ( [Employees], HR[PerformanceRating] = 4 )
+    MEASURE KPIs[High Performer Attrition %] = CALCULATE ( [Attrition Rate %], HR[PerformanceRating] = 4 )
+    MEASURE KPIs[Avg Monthly Income] = AVERAGE ( HR[MonthlyIncome] )
+    MEASURE KPIs[Median Monthly Income] = MEDIAN ( HR[MonthlyIncome] )
+    MEASURE KPIs[Avg Salary Hike %] = AVERAGE ( HR[PercentSalaryHike] ) / 100
+    MEASURE KPIs[Avg Years Since Promotion] = AVERAGE ( HR[YearsSinceLastPromotion] )
+    MEASURE KPIs[Avg Tenure Years] = AVERAGE ( HR[YearsAtCompany] )
+    MEASURE KPIs[New Joiners up to 1 Year] = CALCULATE ( [Employees], HR[YearsAtCompany] <= 1 )
+    MEASURE KPIs[New Joiner Share %] = DIVIDE ( [New Joiners up to 1 Year], [Employees] )
+    MEASURE KPIs[New Joiner Attrition %] = CALCULATE ( [Attrition Rate %], HR[YearsAtCompany] <= 1 )
+    MEASURE KPIs[Avg Experience Before Joining] = AVERAGEX ( HR, HR[TotalWorkingYears] - HR[YearsAtCompany] )
+    MEASURE KPIs[Avg Companies Worked Before] = AVERAGE ( HR[NumCompaniesWorked] )
+    MEASURE KPIs[Overtime Attrition %] = CALCULATE ( [Attrition Rate %], HR[OverTime] = "Yes" )
+    MEASURE KPIs[No Overtime Attrition %] = CALCULATE ( [Attrition Rate %], HR[OverTime] = "No" )
+    MEASURE KPIs[Overtime Share %] = DIVIDE ( CALCULATE ( [Employees], HR[OverTime] = "Yes" ), [Employees] )
+    MEASURE KPIs[Avg Attrition Risk %] = AVERAGE ( HR[AttritionRisk] )
+    MEASURE KPIs[Expected Leavers] = SUM ( HR[AttritionRisk] )          // sum of probabilities
+    MEASURE KPIs[High Risk Employees] = CALCULATE ( [Employees], HR[RiskBand] = "High" )
+    MEASURE KPIs[High Risk Still Employed] = CALCULATE ( [Employees], HR[RiskBand] = "High", HR[AttritionFlag] = 0 )
+    MEASURE KPIs[High Risk Share %] = DIVIDE ( [High Risk Employees], [Employees] )
+    MEASURE KPIs[Left Rate in High Risk Band %] = CALCULATE ( [Attrition Rate %], HR[RiskBand] = "High" )
+    MEASURE KPIs[Left Rate in Low Risk Band %] = CALCULATE ( [Attrition Rate %], HR[RiskBand] = "Low" )
+    MEASURE KPIs[Attrition Status] = SWITCH ( TRUE (),
+    ISBLANK ( [Attrition Rate %] ), BLANK (),
+    [Attrition Rate %] >= 0.20, "Alert",
+    [Attrition Rate %] >= 0.12, "Watch",
+    "Stable" )
+EVALUATE ROW ( "KPIs defined", 37 )

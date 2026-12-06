@@ -1,0 +1,9 @@
+relationship 9cb31117-1b57-48ae-a365-9ca5b76ceba1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fin.PeriodEnd
+	toColumn: LocalDateTable_86a24cab-8154-4f6e-a7e8-02e00b4bd584.Date
+
+relationship AutoDetected_c16eadcd-06eb-45ec-9cee-d964f4e41ed9
+	fromColumn: Fin.Company
+	toColumn: Company.Company
+

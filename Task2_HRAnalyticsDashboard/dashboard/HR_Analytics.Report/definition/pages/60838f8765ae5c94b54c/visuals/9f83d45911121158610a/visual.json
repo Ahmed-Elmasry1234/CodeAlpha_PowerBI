@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "9f83d45911121158610a",
+  "position": {
+    "x": 848,
+    "y": 234,
+    "z": 10,
+    "height": 220,
+    "width": 412,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "The score is made by scripts/prepare_hr.py. Each employee is scored by a model that did not see them (5-fold out-of-fold). Left rate: Low band about 6%, High band about 64%. Use it as a reason to talk with people, never as a decision on its own.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "fontWeight": "normal",
+                      "color": "#52606D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

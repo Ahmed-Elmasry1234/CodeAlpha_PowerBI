@@ -1,0 +1,146 @@
+table Housing
+	lineageTag: 86714cc1-26f4-4958-bf0a-afc8aca30cb1
+
+	column RegionID
+		dataType: int64
+		formatString: 0
+		lineageTag: 84b24467-8d0e-47b9-b03a-44d077c2efc7
+		summarizeBy: count
+		sourceColumn: RegionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metro
+		dataType: string
+		lineageTag: cd56f84e-5897-4609-a0ca-7523517b7918
+		summarizeBy: none
+		sourceColumn: Metro
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 008993c6-d656-482a-b594-5fa7cf3ad9c8
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column SizeRank
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f576a2b-82d7-4e6d-978d-bfb02b64b5b5
+		summarizeBy: sum
+		sourceColumn: SizeRank
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b2751936-3943-4a70-aa85-5183e918049b
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZHVI_Dec
+		dataType: int64
+		formatString: 0
+		lineageTag: e7720ccd-5115-43ad-8a19-2a134854b575
+		summarizeBy: sum
+		sourceColumn: ZHVI_Dec
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZORI_Dec
+		dataType: int64
+		formatString: 0
+		lineageTag: 4340a42a-5e42-4f72-a620-d863fd7e51d2
+		summarizeBy: sum
+		sourceColumn: ZORI_Dec
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActiveListings_Avg
+		dataType: int64
+		formatString: 0
+		lineageTag: b1f543c6-482b-45c2-8266-bb60cae3c0a6
+		summarizeBy: sum
+		sourceColumn: ActiveListings_Avg
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Total
+		dataType: int64
+		formatString: 0
+		lineageTag: 64f171c1-1105-47a3-86f3-6f7c56d174ba
+		summarizeBy: sum
+		sourceColumn: Sales_Total
+
+		annotation SummarizationSetBy = Automatic
+
+	column GrossRentalYieldPct
+		dataType: double
+		lineageTag: bbea1ce7-696f-4ec5-83b7-398c0f7e17e6
+		summarizeBy: sum
+		sourceColumn: GrossRentalYieldPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PriceYoYPct
+		dataType: double
+		lineageTag: 610d49f0-5d08-42f0-bde7-9f792ff87924
+		summarizeBy: sum
+		sourceColumn: PriceYoYPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RentYoYPct
+		dataType: double
+		lineageTag: 86bd8f54-d1af-4a87-9796-cc23e0a90efb
+		summarizeBy: sum
+		sourceColumn: RentYoYPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PriceToAnnualRent
+		dataType: double
+		lineageTag: 3efb01a4-ed3f-4c24-b073-d70372655822
+		summarizeBy: sum
+		sourceColumn: PriceToAnnualRent
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MonthsOfSupply
+		dataType: double
+		lineageTag: 5c72075e-c53a-465e-a6ea-8f18595a84e7
+		summarizeBy: sum
+		sourceColumn: MonthsOfSupply
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Housing = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Ahmed elmasry\Downloads\CodeAlpha_PowerBI\Task3_RealEstateMarketTrends\data\metro_housing_clean.csv"), [Delimiter = ",", Columns = 14, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"RegionID", Int64.Type}, {"Metro", type text}, {"State", type text}, {"SizeRank", Int64.Type}, {"Year", Int64.Type}, {"ZHVI_Dec", Int64.Type}, {"ZORI_Dec", Int64.Type}, {"ActiveListings_Avg", Int64.Type}, {"Sales_Total", Int64.Type}, {"GrossRentalYieldPct", type number}, {"PriceYoYPct", type number}, {"RentYoYPct", type number}, {"PriceToAnnualRent", type number}, {"MonthsOfSupply", type number}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

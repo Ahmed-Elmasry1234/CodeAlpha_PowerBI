@@ -1,0 +1,22 @@
+{
+  "employees": 1470,
+  "left": 237,
+  "attrition_rate": 0.1612,
+  "columns_dropped_because_constant": [
+    "EmployeeCount",
+    "Over18",
+    "StandardHours"
+  ],
+  "model": "logistic regression (C=0.5), 5-fold out-of-fold predictions, seed 42",
+  "roc_auc_out_of_fold": 0.831,
+  "left_rate_by_risk_band": {
+    "Low": 0.059,
+    "Medium": 0.202,
+    "High": 0.636
+  },
+  "employees_by_risk_band": {
+    "Low": 979,
+    "Medium": 307,
+    "High": 184
+  }
+}

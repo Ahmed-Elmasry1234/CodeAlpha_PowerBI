@@ -1,0 +1,1 @@
+EVALUATE ROW ( "CAGR", [Revenue CAGR %], "RevLatest", [Revenue Latest], "BudgetRev", [Budget Revenue Next Year], "BudgetNI", [Budget Net Income Next Year], "Status", [Margin Status], "Liq", [Liquidity Status], "RevYoY", [Revenue YoY %], "NIYoY", [Net Income YoY %], "NetMargin", [Net Profit Margin %], "Cash", [Cash], "CurrentRatio", [Current Ratio] )

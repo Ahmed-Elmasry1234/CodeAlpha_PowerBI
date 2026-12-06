@@ -1,0 +1,221 @@
+table Fin
+	lineageTag: 5b7effec-fe31-4556-82f8-2fd95d3f60ca
+
+	column Company
+		dataType: string
+		lineageTag: ff4d51ac-cdc7-4577-94bb-edd09506ed3d
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: fde53ffd-2318-4585-82fb-a7064ed943c0
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodEnd
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e1e8edfc-9dad-407e-9ce8-b265052241b9
+		summarizeBy: none
+		sourceColumn: PeriodEnd
+
+		variation Variation
+			isDefault
+			relationship: 9cb31117-1b57-48ae-a365-9ca5b76ceba1
+			defaultHierarchy: LocalDateTable_86a24cab-8154-4f6e-a7e8-02e00b4bd584.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: cc19dded-c086-4ee2-909d-b7d760a93fe8
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostOfRevenue
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f1f283f-6f82-4431-8e74-4cb51a2bc675
+		summarizeBy: sum
+		sourceColumn: CostOfRevenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column PretaxIncome
+		dataType: int64
+		formatString: 0
+		lineageTag: 6eaadf46-b48d-47cc-b9f6-4f88364def3f
+		summarizeBy: sum
+		sourceColumn: PretaxIncome
+
+		annotation SummarizationSetBy = Automatic
+
+	column IncomeTax
+		dataType: int64
+		formatString: 0
+		lineageTag: 00af504e-83c1-48a9-8cba-f5af68e827e9
+		summarizeBy: sum
+		sourceColumn: IncomeTax
+
+		annotation SummarizationSetBy = Automatic
+
+	column NetIncome
+		dataType: int64
+		formatString: 0
+		lineageTag: f1aacfd3-04ec-4840-b2ff-f3c14bf02872
+		summarizeBy: sum
+		sourceColumn: NetIncome
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentAssets
+		dataType: int64
+		formatString: 0
+		lineageTag: a9843809-7d5f-427b-8dbb-d50c7ca692f4
+		summarizeBy: sum
+		sourceColumn: CurrentAssets
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalAssets
+		dataType: int64
+		formatString: 0
+		lineageTag: 58e88c55-b8ff-4d78-9f9b-b2d76ed6e98d
+		summarizeBy: sum
+		sourceColumn: TotalAssets
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentLiabilities
+		dataType: int64
+		formatString: 0
+		lineageTag: 180a2006-346e-4626-9d74-44ce1e3104fb
+		summarizeBy: sum
+		sourceColumn: CurrentLiabilities
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalLiabilities
+		dataType: int64
+		formatString: 0
+		lineageTag: 827258d6-263f-4260-8b3b-1d78ad57f02a
+		summarizeBy: sum
+		sourceColumn: TotalLiabilities
+
+		annotation SummarizationSetBy = Automatic
+
+	column Equity
+		dataType: int64
+		formatString: 0
+		lineageTag: 88b7549e-b9cf-4475-b197-90044599311c
+		summarizeBy: sum
+		sourceColumn: Equity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cash
+		dataType: int64
+		formatString: 0
+		lineageTag: c144c982-d25d-4589-a991-d430ffac7e30
+		summarizeBy: sum
+		sourceColumn: Cash
+
+		annotation SummarizationSetBy = Automatic
+
+	column OperatingCashFlow
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cce7428-9a38-4fbc-89c4-6c45ef138b1c
+		summarizeBy: sum
+		sourceColumn: OperatingCashFlow
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvestingCashFlow
+		dataType: int64
+		formatString: 0
+		lineageTag: ef4696df-01c1-40d5-aaab-c2c1c0646d88
+		summarizeBy: sum
+		sourceColumn: InvestingCashFlow
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinancingCashFlow
+		dataType: int64
+		formatString: 0
+		lineageTag: 271dd04f-f012-41b8-a83a-cda9a5256886
+		summarizeBy: sum
+		sourceColumn: FinancingCashFlow
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capex
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d3df77d-c4a8-4c3f-aa60-b964b7c1dbbc
+		summarizeBy: sum
+		sourceColumn: Capex
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalLiabilitiesDerived
+		dataType: int64
+		formatString: 0
+		lineageTag: e3650e6a-d34a-4809-90bc-f7177fa66053
+		summarizeBy: sum
+		sourceColumn: TotalLiabilitiesDerived
+
+		annotation SummarizationSetBy = Automatic
+
+	column CapexOutflow
+		dataType: int64
+		formatString: 0
+		lineageTag: 92488a3a-2412-496c-ae7b-a79323850406
+		summarizeBy: sum
+		sourceColumn: CapexOutflow
+
+		annotation SummarizationSetBy = Automatic
+
+	column FreeCashFlow
+		dataType: int64
+		formatString: 0
+		lineageTag: a8cd8df0-1a69-41e7-9180-05ec2fe7c9c7
+		summarizeBy: sum
+		sourceColumn: FreeCashFlow
+
+		annotation SummarizationSetBy = Automatic
+
+	column GrossProfit
+		dataType: int64
+		formatString: 0
+		lineageTag: cb891f93-ce9b-4f65-953b-1789dad8e034
+		summarizeBy: sum
+		sourceColumn: GrossProfit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fin = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Ahmed elmasry\Downloads\CodeAlpha_PowerBI\Task1_FinancialHealthDashboard\data\financials_clean.csv"), [Delimiter = ",", Columns = 22, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Company", type text}, {"FiscalYear", Int64.Type}, {"PeriodEnd", type date}, {"Revenue", Int64.Type}, {"CostOfRevenue", Int64.Type}, {"PretaxIncome", Int64.Type}, {"IncomeTax", Int64.Type}, {"NetIncome", Int64.Type}, {"CurrentAssets", Int64.Type}, {"TotalAssets", Int64.Type}, {"CurrentLiabilities", Int64.Type}, {"TotalLiabilities", Int64.Type}, {"Equity", Int64.Type}, {"Cash", Int64.Type}, {"OperatingCashFlow", Int64.Type}, {"InvestingCashFlow", Int64.Type}, {"FinancingCashFlow", Int64.Type}, {"Capex", Int64.Type}, {"TotalLiabilitiesDerived", Int64.Type}, {"CapexOutflow", Int64.Type}, {"FreeCashFlow", Int64.Type}, {"GrossProfit", Int64.Type}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,206 @@
+table KPIs
+	lineageTag: fa1e04d9-4207-4180-a582-86055d644bcb
+
+	measure Employees = COUNTROWS ( HR )
+		formatString: #,0
+		lineageTag: 2fb81a91-f05c-48b0-8d0a-e8107f241111
+
+	measure Leavers = SUM ( HR[AttritionFlag] )
+		formatString: #,0
+		lineageTag: c0a12f2f-c187-47eb-870f-d295b767c75c
+
+	measure Stayers = [Employees] - [Leavers]
+		formatString: #,0
+		lineageTag: ce209216-0a7f-47b5-bba8-e801217c5bcf
+
+	measure 'Attrition Rate %' = DIVIDE ( [Leavers], [Employees] )
+		formatString: 0.0%
+		lineageTag: 14a21488-0bc1-44e6-bd59-bea1f7d8d37d
+
+
+	measure 'Retention Rate %' = 1 - [Attrition Rate %]
+		formatString: 0.0%
+		lineageTag: d147127a-158d-4045-a7be-2af1ed5eaf4b
+
+
+	measure 'Attrition Rate vs Company pts' = [Attrition Rate %] - CALCULATE ( [Attrition Rate %], ALL ( HR ) )
+		formatString: 0.0%
+		lineageTag: 3ffca7ff-dfb7-4f63-b621-4282edad29d9
+
+
+	measure 'Avg Job Satisfaction' = AVERAGE ( HR[JobSatisfaction] )
+		formatString: 0.00
+		lineageTag: c2b01e86-a4e5-4e24-9393-9aad65529692
+
+
+	measure 'Avg Environment Satisfaction' = AVERAGE ( HR[EnvironmentSatisfaction] )
+		formatString: 0.00
+		lineageTag: e79b3512-2d56-4c62-9efa-0b4236239076
+
+
+	measure 'Avg Work-Life Balance' = AVERAGE ( HR[WorkLifeBalance] )
+		formatString: 0.00
+		lineageTag: 95f00b2a-2f3a-4faf-9d70-dfa1f69270a1
+
+
+	measure 'Avg Relationship Satisfaction' = AVERAGE ( HR[RelationshipSatisfaction] )
+		formatString: 0.00
+		lineageTag: a5589145-98ca-44ac-ba38-6dfb49eaa073
+
+
+	measure 'Avg Job Involvement' = AVERAGE ( HR[JobInvolvement] )
+		formatString: 0.00
+		lineageTag: 7dcbeb54-b9a2-4156-b259-9081ef60d1c2
+
+
+	measure 'Satisfaction Index' =
+			DIVIDE (
+			        [Avg Job Satisfaction] + [Avg Environment Satisfaction] + [Avg Work-Life Balance]
+			            + [Avg Relationship Satisfaction],
+			        4
+			    )
+		formatString: 0.00
+		lineageTag: aae76b47-0e06-42b7-a1e0-84ae6c56d6f2
+
+
+	measure 'Low Satisfaction Share %' = DIVIDE ( CALCULATE ( [Employees], HR[JobSatisfaction] = 1 ), [Employees] )
+		formatString: 0.0%
+		lineageTag: fa187490-7046-4d54-ad24-850f25e1d1ee
+
+
+	measure 'Avg Performance Rating' = AVERAGE ( HR[PerformanceRating] )
+		formatString: 0.00
+		lineageTag: 15f0b40d-196e-4588-a43c-56121abc70d0
+
+
+	measure 'High Performers' = CALCULATE ( [Employees], HR[PerformanceRating] = 4 )
+		formatString: #,0
+		lineageTag: aed98aab-159b-4ea9-93f2-7b3a94e2166e
+
+	measure 'High Performer Attrition %' = CALCULATE ( [Attrition Rate %], HR[PerformanceRating] = 4 )
+		formatString: 0.0%
+		lineageTag: 5668de8a-fbd9-464c-b433-e435d966e40c
+
+
+	measure 'Avg Monthly Income' = AVERAGE ( HR[MonthlyIncome] )
+		formatString: #,0
+		lineageTag: 0d34dfdf-8e24-441a-89a7-c61ecdea0d8c
+
+
+	measure 'Median Monthly Income' = MEDIAN ( HR[MonthlyIncome] )
+		formatString: #,0
+		lineageTag: d8970223-860d-4ac1-8702-bf2911eeccf7
+
+
+	measure 'Avg Salary Hike %' = AVERAGE ( HR[PercentSalaryHike] ) / 100
+		formatString: 0.0%
+		lineageTag: 263f5475-40c7-4e3e-ab04-85a9b80160e6
+
+
+	measure 'Avg Years Since Promotion' = AVERAGE ( HR[YearsSinceLastPromotion] )
+		formatString: 0.00
+		lineageTag: 22eff7c2-f0ba-4b8b-a3dd-ea4f4697ec9a
+
+
+	measure 'Avg Tenure Years' = AVERAGE ( HR[YearsAtCompany] )
+		formatString: 0.00
+		lineageTag: 546e4f2d-f0ce-46ea-87b3-0dc809697d55
+
+
+	measure 'New Joiners up to 1 Year' = CALCULATE ( [Employees], HR[YearsAtCompany] <= 1 )
+		formatString: #,0
+		lineageTag: c04c7400-cbc6-431f-88e7-71c5c446b61a
+
+	measure 'New Joiner Share %' = DIVIDE ( [New Joiners up to 1 Year], [Employees] )
+		formatString: 0.0%
+		lineageTag: cbfd60a8-9374-469d-88f8-db4dd1bc677a
+
+
+	measure 'New Joiner Attrition %' = CALCULATE ( [Attrition Rate %], HR[YearsAtCompany] <= 1 )
+		formatString: 0.0%
+		lineageTag: f43d9ab9-2fbb-45e6-884f-ba147ac4ee80
+
+
+	measure 'Avg Experience Before Joining' = AVERAGEX ( HR, HR[TotalWorkingYears] - HR[YearsAtCompany] )
+		formatString: 0.00
+		lineageTag: 1b5873fb-b1fe-4844-91e1-ad48cd44e799
+
+
+	measure 'Avg Companies Worked Before' = AVERAGE ( HR[NumCompaniesWorked] )
+		formatString: 0.00
+		lineageTag: fb9b4ba9-3c3f-4e10-8fca-f3e6cc8fedbd
+
+
+	measure 'Overtime Attrition %' = CALCULATE ( [Attrition Rate %], HR[OverTime] = "Yes" )
+		formatString: 0.0%
+		lineageTag: 9d2e24bc-cf1b-44fc-9940-4d46ab560b7c
+
+
+	measure 'No Overtime Attrition %' = CALCULATE ( [Attrition Rate %], HR[OverTime] = "No" )
+		formatString: 0.0%
+		lineageTag: b35f9b97-8735-4df8-8943-810f4ca460f7
+
+
+	measure 'Overtime Share %' = DIVIDE ( CALCULATE ( [Employees], HR[OverTime] = "Yes" ), [Employees] )
+		formatString: 0.0%
+		lineageTag: 32595a68-52e4-48de-a3e0-f4831670ad28
+
+
+	measure 'Avg Attrition Risk %' = AVERAGE ( HR[AttritionRisk] )
+		formatString: 0.0%
+		lineageTag: dbd3c3a6-7ee3-4c2c-a5e3-189ed0ed4ffc
+
+
+	measure 'Expected Leavers' = SUM ( HR[AttritionRisk] )
+		formatString: #,0
+		lineageTag: 3e1ba612-3679-42d6-bdba-12eda302519e
+
+
+	measure 'High Risk Employees' = CALCULATE ( [Employees], HR[RiskBand] = "High" )
+		formatString: #,0
+		lineageTag: 634cbacd-ab9b-4d8e-9174-cc1a15eb96ed
+
+	measure 'High Risk Still Employed' = CALCULATE ( [Employees], HR[RiskBand] = "High", HR[AttritionFlag] = 0 )
+		formatString: #,0
+		lineageTag: 92ccf104-7dd8-49cb-aa26-4b36586e8734
+
+	measure 'High Risk Share %' = DIVIDE ( [High Risk Employees], [Employees] )
+		formatString: 0.0%
+		lineageTag: 2472feb4-d263-4214-a7c6-11584fa9f7cc
+
+
+	measure 'Left Rate in High Risk Band %' = CALCULATE ( [Attrition Rate %], HR[RiskBand] = "High" )
+		formatString: 0.0%
+		lineageTag: d70159e7-f60d-4a4b-99b7-afeed67bc831
+
+
+	measure 'Left Rate in Low Risk Band %' = CALCULATE ( [Attrition Rate %], HR[RiskBand] = "Low" )
+		formatString: 0.0%
+		lineageTag: abd784ce-82fd-4f5e-bb83-3f18a2b869fc
+
+
+	measure 'Attrition Status' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Attrition Rate %] ), BLANK (),
+			    [Attrition Rate %] >= 0.20, "Alert",
+			    [Attrition Rate %] >= 0.12, "Watch",
+			    "Stable" )
+		formatString: #,0
+		lineageTag: 835f24dd-1892-4909-a163-9ca8168b774c
+
+	column x
+		isHidden
+		formatString: 0
+		lineageTag: af486c7b-7b72-49a1-a5bb-544f8d17321b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source = ROW ( "x", 1 )
+
+	annotation PBI_Id = a5b7ad6580ff4118b7c56a1e242801a5
+

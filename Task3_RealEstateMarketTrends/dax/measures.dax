@@ -1,0 +1,112 @@
+// ============================================================
+// Task 3 - Real Estate Market Trends  |  DAX measures
+// Tables:  Housing = metro_housing_clean.csv   (30 metros x 2019-2025)
+//          Metro   = metro_locations.csv       (latitude, longitude, region)
+//          Econ    = us_economic_indicators_2019_2025.csv (one row per year)
+// Relationships: Housing[Metro] -> Metro[Metro] (many-to-one)
+//                Housing[Year]  -> Econ[Year]   (many-to-one)
+// Create the measures in a table called KPIs (see BUILD_GUIDE.md; define_measures.dax creates them all at once in DAX query view).
+// ============================================================
+
+// ---------- Prices and rents (simple average across the selected metros) ----------
+Avg Home Value = AVERAGE ( Housing[ZHVI_Dec] )
+Avg Monthly Rent = AVERAGE ( Housing[ZORI_Dec] )
+
+Gross Rental Yield % =
+    DIVIDE ( 12 * [Avg Monthly Rent], [Avg Home Value] )     // before tax, costs and vacancy
+
+Price to Annual Rent = DIVIDE ( [Avg Home Value], 12 * [Avg Monthly Rent] )
+
+// ---------- Change over time ----------
+Home Value PY =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+
+Home Value YoY % =
+VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Avg Home Value], Housing[Year] = y )
+VAR prev = CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+
+Rent PY =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+
+Rent YoY % =
+VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+VAR prev = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+
+Home Value Change since 2019 % =
+    DIVIDE ( [Avg Home Value], CALCULATE ( [Avg Home Value], Housing[Year] = 2019 ) ) - 1
+
+Rent Change since 2019 % =
+    DIVIDE ( [Avg Monthly Rent], CALCULATE ( [Avg Monthly Rent], Housing[Year] = 2019 ) ) - 1
+
+// ---------- Demand and supply ----------
+Home Sales = SUM ( Housing[Sales_Total] )                     // transactions in the year
+Avg Active Listings = SUM ( Housing[ActiveListings_Avg] )     // sum over selected metros
+Months of Supply =
+    DIVIDE (
+        CALCULATE ( SUM ( Housing[ActiveListings_Avg] ), Housing[Sales_Total] <> BLANK () ),
+        CALCULATE ( SUM ( Housing[Sales_Total] ), Housing[Sales_Total] <> BLANK () ) / 12
+    )                                                         // listings divided by monthly sales
+
+Sales YoY % =
+VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Home Sales], Housing[Year] = y )
+VAR prev = CALCULATE ( [Home Sales], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+
+Market Type =
+SWITCH ( TRUE (),
+    ISBLANK ( [Months of Supply] ), BLANK (),
+    [Months of Supply] < 2.5, "Seller's market",
+    [Months of Supply] <= 4, "Balanced",
+    "Buyer's market" )
+
+// ---------- Economic indicators (from table Econ) ----------
+Mortgage Rate % = CALCULATE ( AVERAGE ( Econ[Mortgage30Y_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+Fed Funds Rate % = CALCULATE ( AVERAGE ( Econ[FedFunds_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+Unemployment Rate % = CALCULATE ( AVERAGE ( Econ[Unemployment_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+CPI Index = CALCULATE ( AVERAGE ( Econ[CPI_Index] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+Housing Starts (thousands) = CALCULATE ( AVERAGE ( Econ[Housing_Starts_Thousands] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+US Median Sales Price = CALCULATE ( AVERAGE ( Econ[Median_Sales_Price_USD] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+
+// Monthly payment on a 30-year loan, 20% down, at that year's average mortgage rate
+Monthly Payment (20% down) =
+VAR price = [Avg Home Value] * 0.8
+VAR r = [Mortgage Rate %] / 12
+VAR n = 360
+RETURN IF ( r > 0, DIVIDE ( price * r, 1 - POWER ( 1 + r, -n ) ) )
+
+Payment to Rent Ratio = DIVIDE ( [Monthly Payment (20% down)], [Avg Monthly Rent] )
+
+// ---------- Latest year in the current selection (used by cards, maps and ranking charts) ----------
+Avg Home Value Latest =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y )
+
+Avg Monthly Rent Latest =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+
+Gross Rental Yield Latest % =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Gross Rental Yield %], Housing[Year] = y )
+
+Months of Supply Latest =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Months of Supply], Housing[Year] = y )
+
+Home Sales Latest =
+VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Home Sales], Housing[Year] = y )
+
+// ---------- Ranking ----------
+Yield Rank =
+RANKX ( ALLSELECTED ( Housing[Metro] ), [Gross Rental Yield %], , DESC, DENSE )
+
+Appreciation Rank =
+RANKX ( ALLSELECTED ( Housing[Metro] ), [Home Value Change since 2019 %], , DESC, DENSE )

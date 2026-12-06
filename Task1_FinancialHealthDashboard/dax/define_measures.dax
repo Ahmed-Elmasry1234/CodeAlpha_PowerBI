@@ -1,0 +1,63 @@
+DEFINE
+    MEASURE KPIs[Revenue] = SUM ( Fin[Revenue] )
+    MEASURE KPIs[Cost of Revenue] = SUM ( Fin[CostOfRevenue] )
+    MEASURE KPIs[Gross Profit] = [Revenue] - [Cost of Revenue]
+    MEASURE KPIs[Pretax Income] = SUM ( Fin[PretaxIncome] )
+    MEASURE KPIs[Income Tax] = SUM ( Fin[IncomeTax] )
+    MEASURE KPIs[Net Income] = SUM ( Fin[NetIncome] )
+    MEASURE KPIs[Gross Margin %] = DIVIDE ( [Gross Profit], [Revenue] )
+    MEASURE KPIs[Pretax Margin %] = DIVIDE ( [Pretax Income], [Revenue] )
+    MEASURE KPIs[Net Profit Margin %] = DIVIDE ( [Net Income], [Revenue] )
+    MEASURE KPIs[Effective Tax Rate %] = DIVIDE ( [Income Tax], [Pretax Income] )
+    MEASURE KPIs[Total Assets] = SUM ( Fin[TotalAssets] )
+    MEASURE KPIs[Total Liabilities] = SUM ( Fin[TotalLiabilities] )
+    MEASURE KPIs[Equity] = SUM ( Fin[Equity] )
+    MEASURE KPIs[Current Assets] = SUM ( Fin[CurrentAssets] )
+    MEASURE KPIs[Current Liabilities] = SUM ( Fin[CurrentLiabilities] )
+    MEASURE KPIs[Cash] = SUM ( Fin[Cash] )
+    MEASURE KPIs[ROE %] = DIVIDE ( [Net Income], [Equity] )              // year-end equity
+    MEASURE KPIs[ROA %] = DIVIDE ( [Net Income], [Total Assets] )        // year-end assets
+    MEASURE KPIs[Current Ratio] = DIVIDE ( [Current Assets], [Current Liabilities] )
+    MEASURE KPIs[Cash Ratio] = DIVIDE ( [Cash], [Current Liabilities] )
+    MEASURE KPIs[Liabilities to Equity] = DIVIDE ( [Total Liabilities], [Equity] )
+    MEASURE KPIs[Liabilities to Assets %] = DIVIDE ( [Total Liabilities], [Total Assets] )
+    MEASURE KPIs[Asset Turnover] = DIVIDE ( [Revenue], [Total Assets] )
+    MEASURE KPIs[Operating Cash Flow] = SUM ( Fin[OperatingCashFlow] )
+    MEASURE KPIs[Investing Cash Flow] = SUM ( Fin[InvestingCashFlow] )
+    MEASURE KPIs[Financing Cash Flow] = SUM ( Fin[FinancingCashFlow] )
+    MEASURE KPIs[Capex] = SUM ( Fin[Capex] )
+    MEASURE KPIs[Free Cash Flow] = [Operating Cash Flow] - [Capex]
+    MEASURE KPIs[FCF Margin %] = DIVIDE ( [Free Cash Flow], [Revenue] )
+    MEASURE KPIs[Cash Conversion] = DIVIDE ( [Operating Cash Flow], [Net Income] )   // above 1 = earnings backed by cash
+    MEASURE KPIs[Net Change in Cash] = [Operating Cash Flow] + [Investing Cash Flow] + [Financing Cash Flow]
+    MEASURE KPIs[Revenue PY] = VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y - 1 )
+    MEASURE KPIs[Revenue YoY %] = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+    MEASURE KPIs[Net Income PY] = VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Net Income], Fin[FiscalYear] = y - 1 )
+    MEASURE KPIs[Net Income YoY %] = DIVIDE ( [Net Income] - [Net Income PY], ABS ( [Net Income PY] ) )
+    MEASURE KPIs[Revenue CAGR %] = VAR y1 = MIN ( Fin[FiscalYear] )
+VAR y2 = MAX ( Fin[FiscalYear] )
+VAR r1 = CALCULATE ( [Revenue], Fin[FiscalYear] = y1 )
+VAR r2 = CALCULATE ( [Revenue], Fin[FiscalYear] = y2 )
+RETURN IF ( y2 > y1 && r1 > 0, DIVIDE ( r2, r1 ) ^ ( 1 / ( y2 - y1 ) ) - 1 )
+    MEASURE KPIs[Growth Assumption Value] = SELECTEDVALUE ( 'Growth Assumption'[Value], 0.05 )
+    MEASURE KPIs[Margin Assumption Value] = SELECTEDVALUE ( 'Margin Assumption'[Value], 0.0 )
+    MEASURE KPIs[Revenue Latest] = VAR y = MAX ( Fin[FiscalYear] )
+RETURN CALCULATE ( [Revenue], Fin[FiscalYear] = y )
+    MEASURE KPIs[Budget Revenue Next Year] = [Revenue Latest] * ( 1 + [Growth Assumption Value] )
+    MEASURE KPIs[Budget Net Income Next Year] = [Budget Revenue Next Year]
+        * ( DIVIDE ( CALCULATE ( [Net Income], Fin[FiscalYear] = MAX ( Fin[FiscalYear] ) ),
+                     [Revenue Latest] ) + [Margin Assumption Value] )
+    MEASURE KPIs[Budget vs Latest Revenue] = [Budget Revenue Next Year] - [Revenue Latest]
+    MEASURE KPIs[Margin Status] = SWITCH ( TRUE (),
+    ISBLANK ( [Net Profit Margin %] ), BLANK (),
+    [Net Profit Margin %] >= 0.08, "Strong",
+    [Net Profit Margin %] >= 0.03, "Healthy",
+    "Thin" )
+    MEASURE KPIs[Liquidity Status] = SWITCH ( TRUE (),
+    ISBLANK ( [Current Ratio] ), BLANK (),
+    [Current Ratio] >= 1.5, "Comfortable",
+    [Current Ratio] >= 1.0, "Adequate",
+    "Tight" )
+EVALUATE ROW ( "KPIs defined", 44 )

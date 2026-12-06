@@ -1,0 +1,58 @@
+DEFINE
+    MEASURE KPIs[Avg Home Value] = AVERAGE ( Housing[ZHVI_Dec] )
+    MEASURE KPIs[Avg Monthly Rent] = AVERAGE ( Housing[ZORI_Dec] )
+    MEASURE KPIs[Gross Rental Yield %] = DIVIDE ( 12 * [Avg Monthly Rent], [Avg Home Value] )     // before tax, costs and vacancy
+    MEASURE KPIs[Price to Annual Rent] = DIVIDE ( [Avg Home Value], 12 * [Avg Monthly Rent] )
+    MEASURE KPIs[Home Value PY] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+    MEASURE KPIs[Home Value YoY %] = VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Avg Home Value], Housing[Year] = y )
+VAR prev = CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+    MEASURE KPIs[Rent PY] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+    MEASURE KPIs[Rent YoY %] = VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+VAR prev = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+    MEASURE KPIs[Home Value Change since 2019 %] = DIVIDE ( [Avg Home Value], CALCULATE ( [Avg Home Value], Housing[Year] = 2019 ) ) - 1
+    MEASURE KPIs[Rent Change since 2019 %] = DIVIDE ( [Avg Monthly Rent], CALCULATE ( [Avg Monthly Rent], Housing[Year] = 2019 ) ) - 1
+    MEASURE KPIs[Home Sales] = SUM ( Housing[Sales_Total] )                     // transactions in the year
+    MEASURE KPIs[Avg Active Listings] = SUM ( Housing[ActiveListings_Avg] )     // sum over selected metros
+    MEASURE KPIs[Months of Supply] = DIVIDE (
+        CALCULATE ( SUM ( Housing[ActiveListings_Avg] ), Housing[Sales_Total] <> BLANK () ),
+        CALCULATE ( SUM ( Housing[Sales_Total] ), Housing[Sales_Total] <> BLANK () ) / 12
+    )                                                         // listings divided by monthly sales
+    MEASURE KPIs[Sales YoY %] = VAR y = MAX ( Housing[Year] )
+VAR cur = CALCULATE ( [Home Sales], Housing[Year] = y )
+VAR prev = CALCULATE ( [Home Sales], Housing[Year] = y - 1 )
+RETURN DIVIDE ( cur - prev, prev )
+    MEASURE KPIs[Market Type] = SWITCH ( TRUE (),
+    ISBLANK ( [Months of Supply] ), BLANK (),
+    [Months of Supply] < 2.5, "Seller's market",
+    [Months of Supply] <= 4, "Balanced",
+    "Buyer's market" )
+    MEASURE KPIs[Mortgage Rate %] = CALCULATE ( AVERAGE ( Econ[Mortgage30Y_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+    MEASURE KPIs[Fed Funds Rate %] = CALCULATE ( AVERAGE ( Econ[FedFunds_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+    MEASURE KPIs[Unemployment Rate %] = CALCULATE ( AVERAGE ( Econ[Unemployment_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+    MEASURE KPIs[CPI Index] = CALCULATE ( AVERAGE ( Econ[CPI_Index] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+    MEASURE KPIs[Housing Starts (thousands)] = CALCULATE ( AVERAGE ( Econ[Housing_Starts_Thousands] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+    MEASURE KPIs[US Median Sales Price] = CALCULATE ( AVERAGE ( Econ[Median_Sales_Price_USD] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+    MEASURE KPIs[Monthly Payment (20% down)] = VAR price = [Avg Home Value] * 0.8
+VAR r = [Mortgage Rate %] / 12
+VAR n = 360
+RETURN IF ( r > 0, DIVIDE ( price * r, 1 - POWER ( 1 + r, -n ) ) )
+    MEASURE KPIs[Payment to Rent Ratio] = DIVIDE ( [Monthly Payment (20% down)], [Avg Monthly Rent] )
+    MEASURE KPIs[Avg Home Value Latest] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y )
+    MEASURE KPIs[Avg Monthly Rent Latest] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+    MEASURE KPIs[Gross Rental Yield Latest %] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Gross Rental Yield %], Housing[Year] = y )
+    MEASURE KPIs[Months of Supply Latest] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Months of Supply], Housing[Year] = y )
+    MEASURE KPIs[Home Sales Latest] = VAR y = MAX ( Housing[Year] )
+RETURN CALCULATE ( [Home Sales], Housing[Year] = y )
+    MEASURE KPIs[Yield Rank] = RANKX ( ALLSELECTED ( Housing[Metro] ), [Gross Rental Yield %], , DESC, DENSE )
+    MEASURE KPIs[Appreciation Rank] = RANKX ( ALLSELECTED ( Housing[Metro] ), [Home Value Change since 2019 %], , DESC, DENSE )
+EVALUATE ROW ( "KPIs defined", 30 )

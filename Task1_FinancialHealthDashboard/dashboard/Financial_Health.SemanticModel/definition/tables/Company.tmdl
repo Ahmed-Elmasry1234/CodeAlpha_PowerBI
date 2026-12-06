@@ -1,0 +1,58 @@
+table Company
+	lineageTag: 85ebdf3f-4e06-4eeb-8828-729d55e1bdcb
+
+	column Company
+		dataType: string
+		lineageTag: 146b78a0-849d-4b89-8fef-5498822d407c
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector
+		dataType: string
+		lineageTag: 745176dd-95f8-4473-91a1-ed013fd4169a
+		summarizeBy: none
+		sourceColumn: Sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearEnds
+		dataType: string
+		lineageTag: a39dba0c-9b2f-42e0-8879-ee25066ecdbe
+		summarizeBy: none
+		sourceColumn: FiscalYearEnds
+
+		annotation SummarizationSetBy = Automatic
+
+	column SECCIK
+		dataType: int64
+		formatString: 0
+		lineageTag: 3445ff4a-0091-469c-b294-88f60f17147b
+		summarizeBy: none
+		sourceColumn: SECCIK
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYearNote
+		dataType: string
+		lineageTag: e346fb62-988c-4685-a35e-cc46eb53836b
+		summarizeBy: none
+		sourceColumn: FiscalYearNote
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Ahmed elmasry\Downloads\CodeAlpha_PowerBI\Task1_FinancialHealthDashboard\data\company_profile.csv"), [Delimiter = ",", Columns = 5, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Company", type text}, {"Sector", type text}, {"FiscalYearEnds", type text}, {"SECCIK", Int64.Type}, {"FiscalYearNote", type text}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

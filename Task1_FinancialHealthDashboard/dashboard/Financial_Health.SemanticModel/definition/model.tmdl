@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Fin","Company"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Fin
+ref table DateTableTemplate_8fed283f-de05-44ac-851a-303dbfd69256
+ref table LocalDateTable_86a24cab-8154-4f6e-a7e8-02e00b4bd584
+ref table Company
+ref table KPIs
+ref table 'Margin Assumption'
+ref table 'Growth Assumption'
+
+ref cultureInfo en-US
+

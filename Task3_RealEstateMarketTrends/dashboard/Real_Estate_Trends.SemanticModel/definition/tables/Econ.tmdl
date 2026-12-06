@@ -1,0 +1,84 @@
+table Econ
+	lineageTag: af1399ed-70b4-4e4d-a3a3-177f96457ed6
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: c44cdf7b-08a5-443d-8672-ba0de3ab6316
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mortgage30Y_Rate_Pct
+		dataType: double
+		lineageTag: 37aaa719-6694-40bf-8886-61052e2dc459
+		summarizeBy: none
+		sourceColumn: Mortgage30Y_Rate_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Unemployment_Rate_Pct
+		dataType: double
+		lineageTag: aeec4320-8df5-4ca0-80c7-7cecfe1b405e
+		summarizeBy: none
+		sourceColumn: Unemployment_Rate_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CPI_Index
+		dataType: double
+		lineageTag: 5a3a1f07-00c9-44e5-b85b-30b0a404f807
+		summarizeBy: none
+		sourceColumn: CPI_Index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FedFunds_Rate_Pct
+		dataType: double
+		lineageTag: 19146e20-e22f-482f-86eb-a79dd3eb16c6
+		summarizeBy: none
+		sourceColumn: FedFunds_Rate_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Housing_Starts_Thousands
+		dataType: int64
+		formatString: 0
+		lineageTag: 00366017-6e4b-4be9-8e88-67ca590accdc
+		summarizeBy: none
+		sourceColumn: Housing_Starts_Thousands
+
+		annotation SummarizationSetBy = Automatic
+
+	column Median_Sales_Price_USD
+		dataType: int64
+		formatString: 0
+		lineageTag: e96ee928-03f6-4b29-ab6c-a32b278596d1
+		summarizeBy: none
+		sourceColumn: Median_Sales_Price_USD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Econ = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Ahmed elmasry\Downloads\CodeAlpha_PowerBI\Task3_RealEstateMarketTrends\data\us_economic_indicators_2019_2025.csv"), [Delimiter = ",", Columns = 7, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Year", Int64.Type}, {"Mortgage30Y_Rate_Pct", type number}, {"Unemployment_Rate_Pct", type number}, {"CPI_Index", type number}, {"FedFunds_Rate_Pct", type number}, {"Housing_Starts_Thousands", Int64.Type}, {"Median_Sales_Price_USD", Int64.Type}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

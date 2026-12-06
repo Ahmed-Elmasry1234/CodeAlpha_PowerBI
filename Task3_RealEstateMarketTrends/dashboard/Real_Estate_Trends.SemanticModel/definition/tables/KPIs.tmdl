@@ -1,0 +1,178 @@
+table KPIs
+	lineageTag: 026e49e4-9710-4a5e-aefd-69dd0a34e39f
+
+	measure 'Avg Home Value' = AVERAGE ( Housing[ZHVI_Dec] )
+		formatString: $#,0
+		lineageTag: 6083f60a-16d4-448f-bd17-f7055116a631
+
+	measure 'Avg Monthly Rent' = AVERAGE ( Housing[ZORI_Dec] )
+		formatString: $#,0
+		lineageTag: 4ee55812-2683-4a93-be14-2fa1e8aa3bc2
+
+	measure 'Gross Rental Yield %' = DIVIDE ( 12 * [Avg Monthly Rent], [Avg Home Value] )
+		formatString: 0.0%
+		lineageTag: 12699f76-896c-47bc-a2d4-8838d9bb3405
+
+	measure 'Price to Annual Rent' = DIVIDE ( [Avg Home Value], 12 * [Avg Monthly Rent] )
+		formatString: 0.00
+		lineageTag: 0a0f3b6c-bcc2-464d-a139-ab610bd18f8c
+
+	measure 'Home Value PY' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+		formatString: $#,0
+		lineageTag: 20914d33-57c3-4c43-8211-607f17d0a445
+
+	measure 'Home Value YoY %' =
+			VAR y = MAX ( Housing[Year] )
+			VAR cur = CALCULATE ( [Avg Home Value], Housing[Year] = y )
+			VAR prev = CALCULATE ( [Avg Home Value], Housing[Year] = y - 1 )
+			RETURN DIVIDE ( cur - prev, prev )
+		formatString: 0.0%
+		lineageTag: a12608ca-be70-4ecf-991b-f5839602ea35
+
+	measure 'Rent PY' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+		formatString: $#,0
+		lineageTag: 4889a7b2-fa92-46cc-859b-e3a62e2f78cc
+
+	measure 'Rent YoY %' =
+			VAR y = MAX ( Housing[Year] )
+			VAR cur = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+			VAR prev = CALCULATE ( [Avg Monthly Rent], Housing[Year] = y - 1 )
+			RETURN DIVIDE ( cur - prev, prev )
+		formatString: 0.0%
+		lineageTag: 7b035534-f568-4fcc-9403-54584347c2d5
+
+	measure 'Home Value Change since 2019 %' = DIVIDE ( [Avg Home Value], CALCULATE ( [Avg Home Value], Housing[Year] = 2019 ) ) - 1
+		formatString: 0.0%
+		lineageTag: 2a15bb64-8489-4fab-b805-6d06d5cf6b6d
+
+	measure 'Rent Change since 2019 %' = DIVIDE ( [Avg Monthly Rent], CALCULATE ( [Avg Monthly Rent], Housing[Year] = 2019 ) ) - 1
+		formatString: 0.0%
+		lineageTag: 6ab49812-4964-403d-bebb-7f11d83d30c6
+
+	measure 'Home Sales' = SUM ( Housing[Sales_Total] )
+		formatString: #,0
+		lineageTag: 86cf94b8-2481-47cb-9719-361748455b64
+
+	measure 'Avg Active Listings' = SUM ( Housing[ActiveListings_Avg] )
+		formatString: #,0
+		lineageTag: 69f6e6f4-f451-47d4-be98-9dbc14c9473d
+
+	measure 'Months of Supply' =
+			DIVIDE (
+			        CALCULATE ( SUM ( Housing[ActiveListings_Avg] ), Housing[Sales_Total] <> BLANK () ),
+			        CALCULATE ( SUM ( Housing[Sales_Total] ), Housing[Sales_Total] <> BLANK () ) / 12
+			    )
+		formatString: 0.0
+		lineageTag: 8a2e2b68-cd6d-4e46-a2c7-5d95e8b34bca
+
+	measure 'Sales YoY %' =
+			VAR y = MAX ( Housing[Year] )
+			VAR cur = CALCULATE ( [Home Sales], Housing[Year] = y )
+			VAR prev = CALCULATE ( [Home Sales], Housing[Year] = y - 1 )
+			RETURN DIVIDE ( cur - prev, prev )
+		formatString: 0.0%
+		lineageTag: 8de82a52-95ce-4075-9682-97776abe5fb0
+
+	measure 'Market Type' =
+			SWITCH ( TRUE (),
+			    ISBLANK ( [Months of Supply] ), BLANK (),
+			    [Months of Supply] < 2.5, "Seller's market",
+			    [Months of Supply] <= 4, "Balanced",
+			    "Buyer's market" )
+		formatString: #,0
+		lineageTag: 8caee728-d2cc-4183-a0a6-2663fba6999c
+
+	measure 'Mortgage Rate %' = CALCULATE ( AVERAGE ( Econ[Mortgage30Y_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+		formatString: 0.0%
+		lineageTag: 88d6b830-5bf9-4535-bd4f-d59556f27678
+
+	measure 'Fed Funds Rate %' = CALCULATE ( AVERAGE ( Econ[FedFunds_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+		formatString: 0.0%
+		lineageTag: 54f50119-337f-42de-b53e-b14e1e210ccd
+
+	measure 'Unemployment Rate %' = CALCULATE ( AVERAGE ( Econ[Unemployment_Rate_Pct] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) ) / 100
+		formatString: 0.0%
+		lineageTag: 2fcff7cb-b5cb-4470-ba5a-cc1d51453e58
+
+	measure 'CPI Index' = CALCULATE ( AVERAGE ( Econ[CPI_Index] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+		formatString: 0.0
+		lineageTag: 5a9ff352-76fe-4c52-8460-404177f8b5ff
+
+	measure 'Housing Starts (thousands)' = CALCULATE ( AVERAGE ( Econ[Housing_Starts_Thousands] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+		formatString: #,0
+		lineageTag: 4d45d4f3-1098-451c-b5d3-405deaa3570e
+
+	measure 'US Median Sales Price' = CALCULATE ( AVERAGE ( Econ[Median_Sales_Price_USD] ), TREATAS ( VALUES ( Housing[Year] ), Econ[Year] ) )
+		formatString: $#,0
+		lineageTag: 79226949-3391-4c78-b891-8635b2523223
+
+	measure 'Monthly Payment (20% down)' =
+			VAR price = [Avg Home Value] * 0.8
+			VAR r = [Mortgage Rate %] / 12
+			VAR n = 360
+			RETURN IF ( r > 0, DIVIDE ( price * r, 1 - POWER ( 1 + r, -n ) ) )
+		formatString: $#,0
+		lineageTag: 26cd74a0-521a-4aa9-8ee0-3ce3037e77c4
+
+	measure 'Payment to Rent Ratio' = DIVIDE ( [Monthly Payment (20% down)], [Avg Monthly Rent] )
+		formatString: 0.00
+		lineageTag: 48e4ec57-4e05-4db7-9559-856665502db6
+
+	measure 'Avg Home Value Latest' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Avg Home Value], Housing[Year] = y )
+		formatString: $#,0
+		lineageTag: 9bdcc18a-1fdb-41f2-8d83-351dabd16a16
+
+	measure 'Avg Monthly Rent Latest' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Avg Monthly Rent], Housing[Year] = y )
+		formatString: $#,0
+		lineageTag: e74d8b35-e3a3-43b8-aa1a-ea5d9be3a7ce
+
+	measure 'Gross Rental Yield Latest %' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Gross Rental Yield %], Housing[Year] = y )
+		formatString: 0.0%
+		lineageTag: 5788ebff-44f5-4a89-8a82-78b7db693227
+
+	measure 'Months of Supply Latest' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Months of Supply], Housing[Year] = y )
+		formatString: 0.0
+		lineageTag: 852f19a1-4f8d-44a7-9a19-30b9ccf8e507
+
+	measure 'Home Sales Latest' =
+			VAR y = MAX ( Housing[Year] )
+			RETURN CALCULATE ( [Home Sales], Housing[Year] = y )
+		formatString: #,0
+		lineageTag: acbf1972-5b5f-4b24-962c-21c835b38c8a
+
+	measure 'Yield Rank' = RANKX ( ALLSELECTED ( Housing[Metro] ), [Gross Rental Yield %], , DESC, DENSE )
+		formatString: 0
+		lineageTag: 884bd59d-9252-4c85-9ebe-110af313cae3
+
+	measure 'Appreciation Rank' = RANKX ( ALLSELECTED ( Housing[Metro] ), [Home Value Change since 2019 %], , DESC, DENSE )
+		formatString: 0
+		lineageTag: 8146f8c6-f68f-4b06-87a3-980f3fc84202
+
+	column x
+		isHidden
+		formatString: 0
+		lineageTag: 968e6309-d853-43ba-9137-672852b567bf
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source = ROW ( "x", 1 )
+
+	annotation PBI_Id = 4b31d4a0292742368fe53d8615990199
+

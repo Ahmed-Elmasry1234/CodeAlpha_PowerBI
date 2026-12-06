@@ -1,0 +1,6 @@
+EVALUATE ROW ( "Employees", [Employees], "Leavers", [Leavers], "AttrRate", [Attrition Rate %], "AvgJobSat", [Avg Job Satisfaction], "SatIndex", [Satisfaction Index], "OTAttr", [Overtime Attrition %], "NoOTAttr", [No Overtime Attrition %], "OTShare", [Overtime Share %] )
+EVALUATE ROW ( "NewJoiners", [New Joiners up to 1 Year], "NJShare", [New Joiner Share %], "NJAttr", [New Joiner Attrition %], "ExpBefore", [Avg Experience Before Joining], "Tenure", [Avg Tenure Years], "Median", [Median Monthly Income] )
+EVALUATE ROW ( "HighRisk", [High Risk Employees], "HRStill", [High Risk Still Employed], "ExpLeavers", [Expected Leavers], "LeftHigh", [Left Rate in High Risk Band %], "LeftLow", [Left Rate in Low Risk Band %], "HighShare", [High Risk Share %], "AvgRisk", [Avg Attrition Risk %] )
+EVALUATE ROW ( "HP", [High Performers], "HPAttr", [High Performer Attrition %], "Hike", [Avg Salary Hike %], "Promo", [Avg Years Since Promotion], "Comp", [Avg Companies Worked Before], "Low", [Low Satisfaction Share %], "Status", [Attrition Status], "vsCo", [Attrition Rate vs Company pts] )
+EVALUATE SUMMARIZECOLUMNS ( HR[Department], "Attr", [Attrition Rate %] )
+EVALUATE FILTER ( SUMMARIZECOLUMNS ( HR[JobRole], "Attr", [Attrition Rate %] ), HR[JobRole] = "Sales Representative" )

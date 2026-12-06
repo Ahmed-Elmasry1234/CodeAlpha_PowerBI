@@ -1,0 +1,55 @@
+table Metro
+	lineageTag: f7b3af35-2406-4f72-b311-4732682324e7
+
+	column Metro
+		dataType: string
+		lineageTag: dece8761-3604-44e0-a600-a3d3a7c607ca
+		summarizeBy: none
+		sourceColumn: Metro
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataCategory: Latitude
+		dataType: double
+		lineageTag: 607df38d-9c05-414e-917d-ebefd0e34012
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataCategory: Longitude
+		dataType: double
+		lineageTag: 9b06c3db-23e3-4f3f-b441-bd2b6c92edde
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Region
+		dataType: string
+		lineageTag: 682c5f88-2e3e-4d5f-9779-75e219a8a41c
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metro = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Ahmed elmasry\Downloads\CodeAlpha_PowerBI\Task3_RealEstateMarketTrends\data\metro_locations.csv"), [Delimiter = ",", Columns = 4, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Metro", type text}, {"Latitude", type number}, {"Longitude", type number}, {"Region", type text}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
